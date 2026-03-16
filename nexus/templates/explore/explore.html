@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explore - NEXUS{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-6 pb-24 md:pb-6">
+    <!-- Search Bar -->
+    <div class="mb-8 nexus-entrance">
+        <div class="relative max-w-xl mx-auto">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+            <input type="text" id="explore-search"
+                class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-nexus-card/80 border border-nexus-border/50
+                focus:border-nexus-accent/50 outline-none transition-all duration-300
+                placeholder-gray-600 backdrop-blur-sm"
+                placeholder="Search people, hashtags, content..."
+                oninput="debounceSearch(this.value)">
+            <div id="search-results" class="hidden absolute top-full left-0 right-0 mt-2 rounded-2xl
+                bg-nexus-surface border border-nexus-border/50 shadow-2xl overflow-hidden z-20
+                max-h-96 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Trending Hashtags -->
+    <div class="mb-8 nexus-entrance" style="animation-delay: 0.1s">
+        <h2 class="text-lg font-bold mb-4">Trending</h2>
+        <div id="trending-tags" class="flex flex-wrap gap-2">
+            <!-- Loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Suggested Creators -->
+    <div class="mb-8 nexus-entrance" style="animation-delay: 0.2s">
+        <h2 class="text-lg font-bold mb-4">Creators for you</h2>
+        <div id="suggested-creators" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+            <!-- Loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Explore Grid -->
+    <div id="explore-grid" class="grid grid-cols-3 gap-1 md:gap-2 nexus-entrance" style="animation-delay: 0.3s">
+        <!-- Loaded dynamically -->
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let searchTimeout;
+
+function debounceSearch(query) {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => searchExplore(query), 300);
+}
+
+async function searchExplore(query) {
+    const resultsEl = document.getElementById('search-results');
+    if (query.length < 2) {
+        resultsEl.classList.add('hidden');
+        return;
+    }
+
+    const res = await fetch(`/accounts/api/search/?q=${encodeURIComponent(query)}`);
+    const users = await res.json();
+
+    if (users.length > 0) {
+        resultsEl.classList.remove('hidden');
+        resultsEl.innerHTML = users.map(u => `
+            <a href="/accounts/profile/${u.username}/"
+                class="flex items-center gap-3 p-3 hover:bg-nexus-card/50 transition-colors">
+                <img src="${u.avatar_url}" class="w-10 h-10 rounded-full">
+                <div>
+                    <p class="font-semibold text-sm">${u.display_name}</p>
+                    <p class="text-xs text-gray-500">@${u.username}</p>
+                </div>
+            </a>
+        `).join('');
+    } else {
+        resultsEl.classList.add('hidden');
+    }
+}
+
+async function loadExplore() {
+    try {
+        const res = await fetch('/explore/api/');
+        const data = await res.json();
+
+        // Render trending tags
+        const tagsEl = document.getElementById('trending-tags');
+        tagsEl.innerHTML = (data.trending_tags || []).map(tag => `
+            <span class="px-4 py-2 rounded-xl bg-nexus-card/80 border border-nexus-border/30
+                text-sm cursor-pointer hover:border-nexus-accent/50 hover:bg-nexus-accent/10
+                transition-all duration-300">
+                #${tag.name}
+                <span class="text-gray-500 text-xs ml-1">${tag.posts_count}</span>
+            </span>
+        `).join('');
+
+        // Render suggested creators
+        const creatorsEl = document.getElementById('suggested-creators');
+        creatorsEl.innerHTML = (data.suggested_creators || []).map(c => `
+            <div class="min-w-[160px] nexus-glass-card rounded-2xl p-4 text-center">
+                <img src="${c.avatar_url}" class="w-16 h-16 rounded-full mx-auto mb-2">
+                <p class="font-semibold text-sm truncate">${c.display_name || c.username}</p>
+                <p class="text-xs text-gray-500">${c.followers_count} followers</p>
+                <button onclick="quickFollow('${c.username}', this)"
+                    class="mt-3 px-4 py-1.5 rounded-lg bg-nexus-accent/20 text-nexus-accent text-xs font-semibold
+                    hover:bg-nexus-accent hover:text-white transition-all">
+                    Follow
+                </button>
+            </div>
+        `).join('');
+
+        // Render explore grid
+        const gridEl = document.getElementById('explore-grid');
+        gridEl.innerHTML = (data.posts || []).map(post => `
+            <a href="/posts/${post.id}/"
+                class="aspect-square relative group overflow-hidden rounded-lg">
+                ${post.media && post.media.length > 0
+                    ? `<img src="${post.media[0].file}" class="w-full h-full object-cover
+                        group-hover:scale-110 transition-transform duration-500">`
+                    : `<div class="w-full h-full bg-nexus-card flex items-center justify-center p-3">
+                        <p class="text-xs text-gray-400 line-clamp-3">${post.caption}</p>
+                    </div>`
+                }
+                <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100
+                    transition-opacity duration-300 flex items-center justify-center gap-3">
+                    <span class="flex items-center gap-1 text-sm font-semibold">
+                        ❤️ ${post.likes_count}
+                    </span>
+                    <span class="flex items-center gap-1 text-sm font-semibold">
+                        💬 ${post.comments_count}
+                    </span>
+                </div>
+            </a>
+        `).join('');
+
+        // Animate grid items
+        gsap.fromTo('#explore-grid > *', {
+            opacity: 0, y: 20
+        }, {
+            opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: 'power2.out'
+        });
+
+    } catch (err) {
+        console.error('Explore load error:', err);
+    }
+}
+
+async function quickFollow(username, btn) {
+    const res = await fetch(`/accounts/api/follow/${username}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN }
+    });
+    const data = await res.json();
+    if (data.status === 'followed') {
+        btn.textContent = 'Following';
+        btn.classList.remove('bg-nexus-accent/20', 'text-nexus-accent');
+        btn.classList.add('bg-nexus-card', 'text-white');
+    }
+    gsap.fromTo(btn, { scale: 0.9 }, { scale: 1, duration: 0.3, ease: 'back.out' });
+}
+
+document.addEventListener('DOMContentLoaded', loadExplore);
+</script>
+{% endblock %}

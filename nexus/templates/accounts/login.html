@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NEXUS - Login{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-10 nexus-entrance">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-nexus-accent to-nexus-pink
+                flex items-center justify-center shadow-2xl shadow-nexus-accent/30
+                animate-float">
+                <span class="text-4xl font-black text-white">N</span>
+            </div>
+            <h1 class="text-4xl font-black bg-gradient-to-r from-nexus-neon via-nexus-accent to-nexus-pink
+                bg-clip-text text-transparent">NEXUS</h1>
+            <p class="text-gray-500 mt-2">The future of social</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="nexus-glass-card p-8 rounded-3xl nexus-entrance" style="animation-delay: 0.2s">
+            {% if error %}
+            <div class="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <div class="space-y-4">
+                    <div class="nexus-input-group">
+                        <label class="text-sm text-gray-400 mb-1 block">Username</label>
+                        <input type="text" name="username" required
+                            class="nexus-input w-full"
+                            placeholder="Enter your username">
+                    </div>
+
+                    <div class="nexus-input-group">
+                        <label class="text-sm text-gray-400 mb-1 block">Password</label>
+                        <input type="password" name="password" required
+                            class="nexus-input w-full"
+                            placeholder="Enter your password">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-nexus-accent to-nexus-pink
+                        text-white font-semibold text-lg
+                        hover:shadow-lg hover:shadow-nexus-accent/30
+                        active:scale-[0.98] transition-all duration-300
+                        nexus-glow-btn">
+                        Enter the Nexus
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 text-sm">
+                    New to Nexus?
+                    <a href="{% url 'signup' %}"
+                        class="text-nexus-accent hover:text-nexus-neon transition-colors font-semibold">
+                        Create account
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NEXUS - Sign Up{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-10 nexus-entrance">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-nexus-accent to-nexus-pink
+                flex items-center justify-center shadow-2xl shadow-nexus-accent/30 animate-float">
+                <span class="text-4xl font-black text-white">N</span>
+            </div>
+            <h1 class="text-3xl font-black bg-gradient-to-r from-nexus-neon via-nexus-accent to-nexus-pink
+                bg-clip-text text-transparent">Join NEXUS</h1>
+            <p class="text-gray-500 mt-2">Create your identity in the future</p>
+        </div>
+
+        <!-- Signup Card -->
+        <div class="nexus-glass-card p-8 rounded-3xl nexus-entrance" style="animation-delay: 0.2s">
+            <form method="POST" action="{% url 'signup' %}">
+                {% csrf_token %}
+
+                <div class="space-y-4">
+                    {% for field in form %}
+                    <div class="nexus-input-group">
+                        <label class="text-sm text-gray-400 mb-1 block">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit"
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-nexus-accent to-nexus-pink
+                        text-white font-semibold text-lg
+                        hover:shadow-lg hover:shadow-nexus-accent/30
+                        active:scale-[0.98] transition-all duration-300
+                        nexus-glow-btn">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 text-sm">
+                    Already on Nexus?
+                    <a href="{% url 'login' %}" class="text-nexus-accent hover:text-nexus-neon transition-colors font-semibold">
+                        Log in
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

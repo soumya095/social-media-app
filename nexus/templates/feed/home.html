@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NEXUS - Home{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-6 pb-24 md:pb-6">
+    <!-- Stories Bar -->
+    <div class="mb-6 overflow-x-auto scrollbar-hide">
+        <div id="stories-bar" class="flex gap-4 py-2">
+            <!-- Your Story -->
+            <div class="flex flex-col items-center gap-1 min-w-fit cursor-pointer group">
+                <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-br from-nexus-accent to-nexus-pink">
+                    <div class="w-full h-full rounded-full bg-nexus-bg p-0.5">
+                        <img src="{{ user.profile.avatar_url }}" alt="Your story"
+                            class="w-full h-full rounded-full object-cover
+                            group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                </div>
+                <span class="text-[10px] text-gray-400">Your story</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feed Container -->
+    <div id="feed-container" class="space-y-6">
+        <!-- Posts loaded dynamically -->
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="feed-loader" class="space-y-6">
+        {% for i in "123" %}
+        <div class="nexus-card animate-pulse">
+            <div class="flex items-center gap-3 p-4">
+                <div class="w-11 h-11 rounded-full bg-nexus-border/50"></div>
+                <div class="space-y-2 flex-1">
+                    <div class="h-3 bg-nexus-border/50 rounded w-24"></div>
+                    <div class="h-2 bg-nexus-border/30 rounded w-16"></div>
+                </div>
+            </div>
+            <div class="aspect-square bg-nexus-border/30"></div>
+            <div class="p-4 space-y-2">
+                <div class="h-3 bg-nexus-border/50 rounded w-32"></div>
+                <div class="h-3 bg-nexus-border/30 rounded w-full"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Infinite Scroll Trigger -->
+    <div id="scroll-trigger" class="h-20 flex items-center justify-center">
+        <div id="scroll-loader" class="hidden">
+            <div class="nexus-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+        <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-nexus-accent/20 to-nexus-pink/20
+            flex items-center justify-center">
+            <i data-lucide="compass" class="w-12 h-12 text-nexus-accent"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2">Your feed is empty</h3>
+        <p class="text-gray-500 mb-6">Follow creators to see their posts here</p>
+        <a href="{% url 'explore' %}"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl
+            bg-gradient-to-r from-nexus-accent to-nexus-pink text-white font-semibold
+            hover:shadow-lg hover:shadow-nexus-accent/30 transition-all">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            Explore
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/nexus-feed.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        NexusFeed.init();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Post - NEXUS{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8 pb-24 md:pb-8">
+    <h1 class="text-2xl font-bold mb-8 nexus-entrance">Create Post</h1>
+
+    <div class="nexus-glass-card rounded-3xl overflow-hidden nexus-entrance" style="animation-delay: 0.1s">
+        <form id="create-post-form" enctype="multipart/form-data">
+            <!-- Media Upload Area -->
+            <div id="upload-area"
+                class="relative aspect-square bg-nexus-card/50 border-2 border-dashed border-nexus-border/50
+                hover:border-nexus-accent/50 transition-all duration-300 cursor-pointer
+                flex flex-col items-center justify-center gap-4"
+                onclick="document.getElementById('file-input').click()">
+
+                <div id="upload-placeholder" class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-nexus-accent/20 to-nexus-pink/20
+                        flex items-center justify-center">
+                        <i data-lucide="image-plus" class="w-10 h-10 text-nexus-accent"></i>
+                    </div>
+                    <p class="text-lg font-semibold">Drop media here</p>
+                    <p class="text-sm text-gray-500 mt-1">or click to browse</p>
+                    <p class="text-xs text-gray-600 mt-3">Images & Videos • Max 50MB</p>
+                </div>
+
+                <div id="media-preview" class="hidden w-full h-full"></div>
+
+                <input type="file" id="file-input" name="files" multiple
+                    accept="image/*,video/*" class="hidden"
+                    onchange="handleFileSelect(this)">
+            </div>
+
+            <!-- Form Fields -->
+            <div class="p-6 space-y-4">
+                <!-- Caption -->
+                <div>
+                    <textarea name="caption" id="caption-input"
+                        class="w-full bg-transparent text-lg outline-none resize-none placeholder-gray-600"
+                        rows="3" maxlength="2200"
+                        placeholder="Write a caption..."></textarea>
+                    <p class="text-xs text-gray-600 text-right">
+                        <span id="char-count">0</span>/2200
+                    </p>
+                </div>
+
+                <!-- Location -->
+                <div class="flex items-center gap-3 py-3 border-t border-nexus-border/30">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-gray-500"></i>
+                    <input type="text" name="location" placeholder="Add location"
+                        class="flex-1 bg-transparent outline-none placeholder-gray-600 text-sm">
+                </div>
+
+                <!-- Options -->
+                <div class="flex items-center gap-3 py-3 border-t border-nexus-border/30">
+                    <i data-lucide="message-circle" class="w-5 h-5 text-gray-500"></i>
+                    <span class="flex-1 text-sm">Allow comments</span>
+                    <label class="nexus-switch">
+                        <input type="checkbox" name="allow_comments" checked>
+                        <span class="nexus-switch-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" id="submit-btn"
+                    class="w-full py-3.5 rounded-xl bg-gradient-to-r from-nexus-accent to-nexus-pink
+                    text-white font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed
+                    hover:shadow-lg hover:shadow-nexus-accent/30
+                    active:scale-[0.98] transition-all duration-300"
+                    disabled>
+                    Share to Nexus
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedFiles = [];
+
+function handleFileSelect(input) {
+    selectedFiles = Array.from(input.files);
+    const preview = document.getElementById('media-preview');
+    const placeholder = document.getElementById('upload-placeholder');
+    const submitBtn = document.getElementById('submit-btn');
+
+    if (selectedFiles.length > 0) {
+        placeholder.classList.add('hidden');
+        preview.classList.remove('hidden');
+        preview.innerHTML = '';
+
+        const file = selectedFiles[0];
+        if (file.type.startsWith('image')) {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.className = 'w-full h-full object-cover';
+            preview.appendChild(img);
+        } else if (file.type.startsWith('video')) {
+            const video = document.createElement('video');
+            video.src = URL.createObjectURL(file);
+            video.className = 'w-full h-full object-cover';
+            video.controls = true;
+            preview.appendChild(video);
+        }
+
+        submitBtn.disabled = false;
+        gsap.fromTo(preview, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5 });
+    }
+}
+
+document.getElementById('caption-input').addEventListener('input', function() {
+    document.getElementById('char-count').textContent = this.value.length;
+});
+
+document.getElementById('create-post-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sharing...';
+
+    const formData = new FormData();
+    formData.append('caption', document.querySelector('[name="caption"]').value);
+    formData.append('location', document.querySelector('[name="location"]').value);
+    formData.append('allow_comments', document.querySelector('[name="allow_comments"]').checked);
+
+    selectedFiles.forEach(file => {
+        formData.append('files', file);
+    });
+
+    try {
+        const res = await fetch('/posts/api/create/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN },
+            body: formData
+        });
+
+        if (res.ok) {
+            NexusCore.toast('Post shared successfully! ✨', 'success');
+            setTimeout(() => window.location.href = '/', 1000);
+        } else {
+            throw new Error('Failed to create post');
+        }
+    } catch (err) {
+        NexusCore.toast('Failed to share post', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Share to Nexus';
+    }
+});
+
+// Drag and drop
+const uploadArea = document.getElementById('upload-area');
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('border-nexus-accent', 'bg-nexus-accent/5');
+});
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('border-nexus-accent', 'bg-nexus-accent/5');
+});
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('border-nexus-accent', 'bg-nexus-accent/5');
+    const input = document.getElementById('file-input');
+    input.files = e.dataTransfer.files;
+    handleFileSelect(input);
+});
+</script>
+{% endblock %}

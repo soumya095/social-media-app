@@ -1,0 +1,83 @@
+<!-- Post Card Component (used via JS template) -->
+<script type="text/template" id="post-card-template">
+    <article class="nexus-post-card group" data-post-id="${post.id}">
+        <!-- Post Header -->
+        <div class="flex items-center gap-3 p-4">
+            <a href="/accounts/profile/${post.author.username}/" class="relative">
+                <img src="${post.author.avatar_url}" alt="${post.author.username}"
+                    class="w-11 h-11 rounded-full ring-2 ring-nexus-accent/30
+                    group-hover:ring-nexus-neon/50 transition-all duration-300">
+                ${post.author.is_verified ? '<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-nexus-blue rounded-full flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg></div>' : ''}
+            </a>
+            <div class="flex-1 min-w-0">
+                <a href="/accounts/profile/${post.author.username}/"
+                    class="font-semibold text-sm hover:text-nexus-neon transition-colors">
+                    ${post.author.display_name}
+                </a>
+                <p class="text-xs text-gray-500">${post.location ? post.location + ' • ' : ''}${post.time_ago}</p>
+            </div>
+            <button class="text-gray-500 hover:text-white transition-colors nexus-icon-btn">
+                <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Media -->
+        <div class="relative overflow-hidden bg-nexus-bg aspect-square cursor-pointer"
+            onclick="openPostDetail('${post.id}')">
+            ${renderMedia(post)}
+        </div>
+
+        <!-- Actions -->
+        <div class="p-4">
+            <div class="flex items-center gap-4 mb-3">
+                <button class="nexus-action-btn like-btn ${post.is_liked ? 'active' : ''}"
+                    onclick="toggleLike('${post.id}', this)">
+                    <i data-lucide="heart" class="w-6 h-6 ${post.is_liked ? 'fill-nexus-pink text-nexus-pink' : ''}"></i>
+                </button>
+                <button class="nexus-action-btn" onclick="focusComment('${post.id}')">
+                    <i data-lucide="message-circle" class="w-6 h-6"></i>
+                </button>
+                <button class="nexus-action-btn" onclick="sharePost('${post.id}')">
+                    <i data-lucide="send" class="w-6 h-6"></i>
+                </button>
+                <div class="flex-1"></div>
+                <button class="nexus-action-btn save-btn ${post.is_saved ? 'active' : ''}"
+                    onclick="toggleSave('${post.id}', this)">
+                    <i data-lucide="bookmark" class="w-6 h-6 ${post.is_saved ? 'fill-white' : ''}"></i>
+                </button>
+            </div>
+
+            <!-- Likes Count -->
+            <p class="font-semibold text-sm mb-1 likes-count">${post.likes_count} likes</p>
+
+            <!-- Caption -->
+            <div class="text-sm">
+                <a href="/accounts/profile/${post.author.username}/"
+                    class="font-semibold mr-1 hover:text-nexus-neon transition-colors">
+                    ${post.author.username}
+                </a>
+                <span class="text-gray-300">${formatCaption(post.caption)}</span>
+            </div>
+
+            <!-- Comments Preview -->
+            ${post.comments_count > 0 ? `
+                <button class="text-gray-500 text-sm mt-1 hover:text-gray-300 transition-colors"
+                    onclick="openPostDetail('${post.id}')">
+                    View all ${post.comments_count} comments
+                </button>
+            ` : ''}
+
+            <!-- Add Comment -->
+            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-nexus-border/30">
+                <input type="text" placeholder="Add a comment..."
+                    class="flex-1 bg-transparent text-sm outline-none placeholder-gray-600
+                    comment-input" data-post-id="${post.id}"
+                    onkeypress="if(event.key==='Enter') submitComment('${post.id}', this)">
+                <button class="text-nexus-accent text-sm font-semibold opacity-0 transition-opacity
+                    comment-submit" onclick="submitComment('${post.id}', this.previousElementSibling)">
+                    Post
+                </button>
+            </div>
+        </div>
+    </article>
+</script>

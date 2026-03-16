@@ -1,0 +1,68 @@
+cat > templates/accounts/edit_profile.html << 'ENDOFFILE'
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - NEXUS{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-8 pb-24 md:pb-8">
+
+    <a href="{% url 'profile' username=user.username %}"
+        class="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6 group">
+        <i data-lucide="arrow-left" class="w-5 h-5 group-hover:-translate-x-1 transition-transform"></i>
+        <span class="text-sm">Back to profile</span>
+    </a>
+
+    <h1 class="text-2xl font-bold mb-8 nexus-entrance">Edit Profile</h1>
+
+    <div class="nexus-glass-card rounded-3xl p-8 nexus-entrance" style="animation-delay: 0.1s">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Avatar Preview -->
+            <div class="flex items-center gap-6 mb-8">
+                <div class="relative group">
+                    <img src="{{ user.profile.avatar_url }}" alt="Avatar"
+                        class="w-20 h-20 rounded-2xl object-cover ring-2 ring-nexus-border/50
+                        group-hover:ring-nexus-accent/50 transition-all">
+                    <div class="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100
+                        transition-opacity flex items-center justify-center cursor-pointer"
+                        onclick="document.getElementById('id_avatar').click()">
+                        <i data-lucide="camera" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div>
+                    <p class="font-semibold">{{ user.username }}</p>
+                    <p class="text-sm text-gray-500">Change your profile photo</p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                {% for field in form %}
+                <div>
+                    <label class="text-sm text-gray-400 mb-2 block font-medium">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <p class="text-xs text-gray-600 mt-1">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% if field.errors %}
+                    <p class="text-xs text-red-400 mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit"
+                class="w-full mt-8 py-3.5 rounded-xl bg-gradient-to-r from-nexus-accent to-nexus-pink
+                text-white font-semibold text-lg
+                hover:shadow-lg hover:shadow-nexus-accent/30
+                active:scale-[0.98] transition-all duration-300">
+                Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+ENDOFFILE
